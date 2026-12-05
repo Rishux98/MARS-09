@@ -2,9 +2,9 @@
 
 **HackInnovision 2026 · Track A · rover MARS-09**
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://jalebi-i8vhn3zaxkasaffkdckz7n.streamlit.app/)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://mars09.streamlit.app/)
 
-**▶ Live demo: https://jalebi-i8vhn3zaxkasaffkdckz7n.streamlit.app/** — press **Run traverse**, then
+**▶ Live demo: https://mars09.streamlit.app/** — press **Run traverse**, then
 **Inject hazard on path** to watch the rover find a hidden boulder field and replan. (If the app was asleep,
 click "Yes, get this app back up" and give it ~30 s.)
 
