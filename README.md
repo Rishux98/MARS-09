@@ -245,7 +245,18 @@ All runs reached the goal with 0 boulder cells entered in both modes. Wall times
 
 ## 9. How to run
 
-Python 3.10+ (developed on 3.11, Windows). The `.venv` was created with **uv**, which has no pip:
+Python 3.10+ (developed on 3.11, Windows).
+
+**Quick start with plain pip** (dashboard + tests, no torch):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate            # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt pytest
+python -m streamlit run app.py
+```
+
+**Full environment with uv** (what the `.venv` was created with; uv's venvs have no pip):
 
 ```powershell
 uv venv .venv
