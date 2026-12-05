@@ -768,7 +768,7 @@ def tab_log() -> None:
                               "step": st.column_config.NumberColumn("time step", width="small"),
                               "reason": st.column_config.TextColumn("reason", width="large")}) if len(df) else None
         sel_rows = [i for i in (ev.selection.rows if ev is not None else []) if i < len(entries)]
-        st.download_button("Download log (JSON)", json.dumps({"entries": log.to_records()}, indent=1),
+        st.download_button("Download log (JSON)", log.to_json_str(),
                            "decision_log.json", "application/json", key="log_dl")
     chosen = entries[sel_rows[0]] if sel_rows else (entries[0] if entries else None)
     with c2:
