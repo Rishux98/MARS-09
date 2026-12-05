@@ -1,8 +1,9 @@
 # ODYSSEY — autonomous Mars traverse planning under uncertainty
 
-**HackInnovision 2026 · Track A · rover MARS-09**
+**HackInnovision 2026 · Track A · rover MARS-09** — 🏆 **Top 12 runners-up**
 
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://mars09.streamlit.app/)
+[![Tests](https://github.com/sayamdamor05/Jalebi/actions/workflows/tests.yml/badge.svg)](https://github.com/sayamdamor05/Jalebi/actions/workflows/tests.yml)
 
 **▶ Live demo: https://mars09.streamlit.app/** — press **Run traverse**, then
 **Inject hazard on path** to watch the rover find a hidden boulder field and replan. (If the app was asleep,
