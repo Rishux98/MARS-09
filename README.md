@@ -262,7 +262,8 @@ branch `main`, main file `app.py`. It installs `requirements.txt` and picks up `
 | Command | What it does |
 |---|---|
 | `python -m streamlit run app.py` | Dashboard |
-| `python -m pytest -q` | Full test suite (122 tests, ~35 s) |
+| `python -m pytest -q` | Full test suite (147 tests, ~2 min with torch installed) |
+| `python -m pytest -q -m "not slow"` | Quick run: skips the dashboard click-through and training smoke tests (~30 s) |
 | `python -m autonomy.loop` / `--science` | Headless traverse with an injected hazard → `outputs/traverse.png`, `outputs/decision_log.json` |
 | `python -m planner.pareto` | Route modes table + `outputs/pareto.png` |
 | `python -m science.targets` | Ranked targets + budgeted selection |
