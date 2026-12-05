@@ -87,6 +87,7 @@ def test_auroc_and_colorize():
 
 
 # ----------------------------------------------------------------- model (torch)
+@pytest.mark.slow
 def test_train_and_infer_smoke(tmp_path):
     pytest.importorskip("torch")
     pytest.importorskip("segmentation_models_pytorch")
