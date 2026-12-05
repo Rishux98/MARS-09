@@ -14,7 +14,7 @@ from playwright.sync_api import TimeoutError as PwTimeout
 from playwright.sync_api import sync_playwright
 
 URL = (sys.argv[1] if len(sys.argv) > 1 else
-       os.environ.get("APP_URL", "https://jalebi-i8vhn3zaxkasaffkdckz7n.streamlit.app/"))
+       os.environ.get("APP_URL", "https://mars09.streamlit.app/"))
 WAKE_TEXT = "get this app back up"   # button on Streamlit Cloud's sleeping page
 
 
