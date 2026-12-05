@@ -1,10 +1,11 @@
 # ODYSSEY — autonomous Mars traverse planning under uncertainty
 
-**HackInnovision 2026 · Track A · rover MARS-09**
+**HackInnovision 2026 · Track A · rover MARS-09** — 🏆 **Top 12 runners-up**
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://jalebi-i8vhn3zaxkasaffkdckz7n.streamlit.app/)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://mars09.streamlit.app/)
+[![Tests](https://github.com/sayamdamor05/Jalebi/actions/workflows/tests.yml/badge.svg)](https://github.com/sayamdamor05/Jalebi/actions/workflows/tests.yml)
 
-**▶ Live demo: https://jalebi-i8vhn3zaxkasaffkdckz7n.streamlit.app/** — press **Run traverse**, then
+**▶ Live demo: https://mars09.streamlit.app/** — press **Run traverse**, then
 **Inject hazard on path** to watch the rover find a hidden boulder field and replan. (If the app was asleep,
 click "Yes, get this app back up" and give it ~30 s.)
 
@@ -131,6 +132,13 @@ That matrix *is* the rover's sensor: `observe()` samples noisy class observation
 `likelihood()` gives the Bayes update. If no trained matrix exists, a documented fallback is used
 (e.g. sand → soil 18 %) so the pipeline never blocks; the dashboard says which one is active.
 
+**Trained result** (Colab T4, 2000 train / 322 `test_min3` val images, 8 epochs, 157 s; `perception/metrics.json`):
+pixel accuracy 97.3 %, mIoU 0.787 (soil 0.964, bedrock 0.936, sand 0.933, big_rock 0.316).
+Diagonal of `P(pred | true)`: 0.971 / 0.980 / 0.972 / 0.965. big_rock has high recall but low IoU: the model
+over-calls boulders, a conservative error for a rover. MC-dropout entropy is 0.58 on wrong pixels vs 0.12 on
+correct ones (error-detection AUROC 0.94); the 10 % most uncertain pixels hold a 21.7 % error rate vs 0.5 %
+for the rest. The run kept the last epoch (mIoU peaked at 0.838 in epoch 6).
+
 ## 5. Autonomy loop and the decision log
 
 Each step (`autonomy/loop.py`): move one cell → sense the navcam disc (radius 6) → Bayes-update **only
@@ -232,11 +240,23 @@ All runs reached the goal with 0 boulder cells entered in both modes. Wall times
 * **Isotropic energy.** Energy uses worst-case grade per cell, not travel direction.
 * **Static world.** Hazards are injected before driving; there is no dynamic replanning cost model (D* Lite
   would make replans incremental — currently each replan is a fresh A*, ~50 ms).
-* **Perception.** Until `perception/confusion.npy` is trained on Colab, the sensor uses the fallback matrix.
+* **Perception.** `P(pred | true)` hides false positives (big_rock IoU 0.32 despite 96.5 % recall), and the
+  checkpoint is the last epoch rather than the best.
 
 ## 9. How to run
 
-Python 3.10+ (developed on 3.11, Windows). The `.venv` was created with **uv**, which has no pip:
+Python 3.10+ (developed on 3.11, Windows).
+
+**Quick start with plain pip** (dashboard + tests, no torch):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate            # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt pytest
+python -m streamlit run app.py
+```
+
+**Full environment with uv** (what the `.venv` was created with; uv's venvs have no pip):
 
 ```powershell
 uv venv .venv
@@ -254,7 +274,8 @@ branch `main`, main file `app.py`. It installs `requirements.txt` and picks up `
 | Command | What it does |
 |---|---|
 | `python -m streamlit run app.py` | Dashboard |
-| `python -m pytest -q` | Full test suite (122 tests, ~35 s) |
+| `python -m pytest -q` | Full test suite (147 tests, ~2 min with torch installed) |
+| `python -m pytest -q -m "not slow"` | Quick run: skips the dashboard click-through and training smoke tests (~30 s) |
 | `python -m autonomy.loop` / `--science` | Headless traverse with an injected hazard → `outputs/traverse.png`, `outputs/decision_log.json` |
 | `python -m planner.pareto` | Route modes table + `outputs/pareto.png` |
 | `python -m science.targets` | Ranked targets + budgeted selection |

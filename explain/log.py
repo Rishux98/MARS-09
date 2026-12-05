@@ -258,16 +258,45 @@ class DecisionLog:
             rows.append(row)
         return pd.DataFrame(rows)
 
+    def to_json_str(self) -> str:
+        """Strict JSON (RFC 8259): inf / nan evidence (e.g. an impassable new_cost) is written as the
+        strings "Infinity" / "-Infinity" / "NaN", so jq, browsers and pandas can read the export."""
+        recs = [{**r, "evidence": {k: _json_safe(v) for k, v in r["evidence"].items()}}
+                for r in self.to_records()]
+        return json.dumps({"entries": recs}, indent=1, allow_nan=False)
+
     def to_json(self, path: str | Path) -> Path:
         p = Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.write_text(json.dumps({"entries": self.to_records()}, indent=1))
+        p.write_text(self.to_json_str(), encoding="utf-8")
         return p
 
     @classmethod
     def from_json(cls, path: str | Path) -> "DecisionLog":
-        data = json.loads(Path(path).read_text())
-        return cls(LogEntry(**d) for d in data["entries"])
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        return cls(LogEntry(**{**d, "evidence": {k: _json_restore(v) for k, v in d["evidence"].items()}})
+                   for d in data["entries"])
+
+
+_NONFINITE = {"Infinity": float("inf"), "-Infinity": float("-inf"), "NaN": float("nan")}
+
+
+def _json_safe(v: Any) -> Any:
+    """Non-finite floats -> "Infinity" / "-Infinity" / "NaN" (recursively through lists)."""
+    if isinstance(v, list):
+        return [_json_safe(x) for x in v]
+    if isinstance(v, float) and not np.isfinite(v):
+        return "NaN" if np.isnan(v) else ("Infinity" if v > 0 else "-Infinity")
+    return v
+
+
+def _json_restore(v: Any) -> Any:
+    """Inverse of ``_json_safe``."""
+    if isinstance(v, list):
+        return [_json_restore(x) for x in v]
+    if isinstance(v, str) and v in _NONFINITE:
+        return _NONFINITE[v]
+    return v
 
 
 if __name__ == "__main__":

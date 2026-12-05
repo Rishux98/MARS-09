@@ -60,6 +60,7 @@ def test_charts():
     F.confusion_fig(np.eye(4), "c").to_json()
 
 
+@pytest.mark.slow
 def test_app_click_through():
     from streamlit.testing.v1 import AppTest
 

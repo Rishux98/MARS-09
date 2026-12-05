@@ -370,6 +370,13 @@ if run is None:
     field the rover has to discover and avoid on its own.</div>
     <div style="margin-top:.8rem; color:#6f7682; font-size:.85rem">Site ready: {world.name} · start {world.start} → goal
     {world.goal} · direct route ≈ {site.direct_energy_wh:.0f} Wh</div></div>""", unsafe_allow_html=True)
+    q1, q2 = st.container(key="quick_plan").columns([3, 1], vertical_alignment="center")
+    q1.markdown(f'<div style="text-align:right; color:#A9AFBA; font-size:.9rem">Ready with the default mission settings '
+                f'({mode} mode, λ = {lam:g}, budget {budget:.2f}×) · adjust any of them in the sidebar first, '
+                f'or go straight ahead.</div>', unsafe_allow_html=True)
+    q2.button("Plan route", icon=":material/route:", key="plan_quick", type="primary", width="stretch",
+              on_click=lambda: st.session_state.update(run="plan"),
+              help="Same as the sidebar Plan button: computes the route options with the current settings.")
     st.stop()
 
 # =========================================================================== metric cards
@@ -761,7 +768,7 @@ def tab_log() -> None:
                               "step": st.column_config.NumberColumn("time step", width="small"),
                               "reason": st.column_config.TextColumn("reason", width="large")}) if len(df) else None
         sel_rows = [i for i in (ev.selection.rows if ev is not None else []) if i < len(entries)]
-        st.download_button("Download log (JSON)", json.dumps({"entries": log.to_records()}, indent=1),
+        st.download_button("Download log (JSON)", log.to_json_str(),
                            "decision_log.json", "application/json", key="log_dl")
     chosen = entries[sel_rows[0]] if sel_rows else (entries[0] if entries else None)
     with c2:
