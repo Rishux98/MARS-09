@@ -1,6 +1,6 @@
-"""ODYSSEY data contracts — shared by every module. FROZEN after P0.
+"""ODYSSEY data contracts — shared by every module.
 
-Grid conventions (see CLAUDE.md):
+Grid conventions:
   * maps are ``np.ndarray`` of shape ``(H, W)`` (or ``(H, W, K)``), dtype ``float32``, indexed ``[row, col]``
   * cells are ``(r, c)`` tuples of ints, never ``(x, y)``
   * ``cell_size`` in metres, elevation in metres, slope in degrees

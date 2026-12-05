@@ -10,3 +10,9 @@ outputs/
 
 # onboard memory mode: learned tile-usage history (per machine)
 onboard/.tile_usage.json
+
+# local dev notes / AI-assistant config (kept locally, not published)
+CLAUDE.md
+DEMO.md
+ROADMAP.md
+.claude/
