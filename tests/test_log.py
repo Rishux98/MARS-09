@@ -71,3 +71,21 @@ def test_every_decision_has_a_template():
     for d in ("plan", "replan", "keep_path", "hazard_detected", "select_target", "skip_target",
               "continue", "goal_reached", "stop"):
         assert d in REASONS
+
+
+def test_json_export_is_strict_json(tmp_path):
+    """The exported log must parse in strict JSON readers (no bare Infinity / NaN tokens)."""
+    log = DecisionLog()
+    log.record(1, "near_threshold", "keep_path",
+               make_evidence((3, 3), (2, 2), 0.3, "hazard_prob_max", check_value=float("inf"),
+                             check_ratio=float("nan"), bounds=[0.0, float("-inf")]), 0.5)
+    text = log.to_json_str()
+
+    def reject(tok):
+        raise ValueError(f"non-standard JSON token {tok}")
+
+    ev = json.loads(text, parse_constant=reject)["entries"][0]["evidence"]
+    assert ev["check_value"] == "Infinity" and ev["check_ratio"] == "NaN" and ev["bounds"] == [0.0, "-Infinity"]
+    back = DecisionLog.from_json(log.to_json(tmp_path / "log.json")).entries[0].evidence
+    assert back["check_value"] == float("inf") and np.isnan(back["check_ratio"])
+    assert back["bounds"] == [0.0, float("-inf")] and back["threshold_name"] == "hazard_prob_max"

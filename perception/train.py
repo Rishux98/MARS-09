@@ -141,9 +141,12 @@ def train(cfg: Config, tr: SegSet, va: SegSet, epochs: int, batch: int, seed: in
                 loss = ce(logits, y) + dice(logits, y)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
+            scale_before = scaler.get_scale()
             scaler.step(opt)
             scaler.update()
-            sched.step()
+            # AMP skips opt.step() on inf/NaN grads and lowers the scale; don't advance the LR then
+            if scaler.get_scale() >= scale_before:
+                sched.step()
             losses.append(float(loss.detach()))
         counts = evaluate(model, va, batch, dev)
         m = summarise(counts)

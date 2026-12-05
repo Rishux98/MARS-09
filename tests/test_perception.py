@@ -87,6 +87,7 @@ def test_auroc_and_colorize():
 
 
 # ----------------------------------------------------------------- model (torch)
+@pytest.mark.slow
 def test_train_and_infer_smoke(tmp_path):
     pytest.importorskip("torch")
     pytest.importorskip("segmentation_models_pytorch")
@@ -139,3 +140,17 @@ def test_get_sensor_info_trained(tmp_path):
     assert info["source"] == "trained" and info["miou"] == pytest.approx(0.61)
     assert info["per_class_iou"]["soil"] == pytest.approx(0.7)
     assert np.allclose(info["confusion"].sum(1), 1.0)
+
+
+def test_decode_images_skips_corrupt_bytes():
+    import io
+
+    from PIL import Image
+
+    from perception.data import decode_images
+
+    buf = io.BytesIO()
+    Image.new("L", (4, 4), 7).save(buf, format="PNG")
+    ok = decode_images({"image": {"bytes": buf.getvalue(), "path": None}}, ["image"])
+    assert ok is not None and ok["image"].size == (4, 4)
+    assert decode_images({"image": {"bytes": b"not an image", "path": None}}, ["image"]) is None
