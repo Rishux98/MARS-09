@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: keep-awake          # a manual run while a scheduled one is going: don't double-visit
+  cancel-in-progress: false
+
 jobs:
   visit:
     runs-on: ubuntu-latest
@@ -17,6 +21,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-v1
       - name: Install Playwright + Chromium
         run: |
           pip install playwright
