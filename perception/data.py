@@ -79,20 +79,58 @@ def row_to_example(row: dict, size: int) -> tuple[np.ndarray, np.ndarray]:
     return resize_gray(row["image"], size), _resize_labels(lbl, size)
 
 
+def decode_images(row: dict, cols: list[str]) -> dict | None:
+    """Decode undecoded HF image cells ({"bytes", "path"}) to PIL in place; None if any is corrupt."""
+    from io import BytesIO
+
+    from PIL import Image, UnidentifiedImageError
+
+    for c in cols:
+        v = row.get(c)
+        if isinstance(v, dict):
+            if not v.get("bytes"):
+                row[c] = None
+                continue
+            try:
+                im = Image.open(BytesIO(v["bytes"]))
+                im.load()
+            except (UnidentifiedImageError, OSError, ValueError):
+                return None
+            row[c] = im
+    return row
+
+
 def load_ai4mars(split: str, n: int, size: int = DEFAULT.percep_img_size, seed: int = DEFAULT.seed,
                  shuffle_buffer: int = 500, verbose: bool = True) -> SegSet:
-    """Stream ``n`` labelled examples of ``split`` (train shuffled with ``seed``; test splits in order)."""
+    """Stream ``n`` labelled examples of ``split`` (train shuffled with ``seed``; test splits in order).
+
+    Image columns are decoded here rather than by ``datasets`` so a corrupt file in the hub
+    dataset is skipped (and counted) instead of killing the whole stream.
+    """
+    from datasets import Image as HFImage
     from datasets import load_dataset
 
     ds = load_dataset(HF_DATASET, split=split, streaming=True)
+    img_cols = [k for k, v in (ds.features or {}).items() if isinstance(v, HFImage)]
+    for c in img_cols:
+        ds = ds.cast_column(c, HFImage(decode=False))
     if split == TRAIN_SPLIT:
         ds = ds.shuffle(seed=seed, buffer_size=shuffle_buffer)
     imgs, lbls = [], []
+    n_bad = 0
     t0 = time.time()
     for row in ds:
-        if row.get("has_labels") is False or row.get("label_mask") is None:
+        row = decode_images(row, img_cols)
+        if row is None:
+            n_bad += 1
             continue
-        g, l = row_to_example(row, size)
+        if row.get("has_labels") is False or row.get("label_mask") is None or row.get("image") is None:
+            continue
+        try:
+            g, l = row_to_example(row, size)
+        except (ValueError, OSError):
+            n_bad += 1
+            continue
         if (l == IGNORE_INDEX).all():
             continue
         imgs.append(g)
@@ -101,6 +139,8 @@ def load_ai4mars(split: str, n: int, size: int = DEFAULT.percep_img_size, seed: 
             print(f"  [{split}] {len(imgs)}/{n} images ({time.time() - t0:.0f}s)")
         if len(imgs) >= n:
             break
+    if verbose and n_bad:
+        print(f"  [{split}] skipped {n_bad} corrupt/undecodable rows")
     if not imgs:
         raise RuntimeError(f"no labelled images found in {HF_DATASET}:{split}")
     return SegSet(np.stack(imgs), np.stack(lbls), f"hf:{split}")
