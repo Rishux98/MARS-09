@@ -370,6 +370,13 @@ if run is None:
     field the rover has to discover and avoid on its own.</div>
     <div style="margin-top:.8rem; color:#6f7682; font-size:.85rem">Site ready: {world.name} · start {world.start} → goal
     {world.goal} · direct route ≈ {site.direct_energy_wh:.0f} Wh</div></div>""", unsafe_allow_html=True)
+    q1, q2 = st.container(key="quick_plan").columns([3, 1], vertical_alignment="center")
+    q1.markdown(f'<div style="text-align:right; color:#A9AFBA; font-size:.9rem">Ready with the default mission settings '
+                f'({mode} mode, λ = {lam:g}, budget {budget:.2f}×) · adjust any of them in the sidebar first, '
+                f'or go straight ahead.</div>', unsafe_allow_html=True)
+    q2.button("Plan route", icon=":material/route:", key="plan_quick", type="primary", width="stretch",
+              on_click=lambda: st.session_state.update(run="plan"),
+              help="Same as the sidebar Plan button: computes the route options with the current settings.")
     st.stop()
 
 # =========================================================================== metric cards
