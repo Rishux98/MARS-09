@@ -54,6 +54,8 @@ def badge_md(decision: str) -> str:
 
 st.markdown(f"""
 <style>
+  /* hide the Fork / GitHub buttons Streamlit Cloud adds to the top bar */
+  [data-testid="stToolbarActions"] {{display:none !important;}}
   .block-container {{padding-top: 3.6rem; padding-bottom: 2rem;}}
   .ody-title {{font-size: 2.15rem; font-weight: 700; letter-spacing: .02em; margin: 0 0 .35rem 0;}}
   .ody-title span {{color: #FF6B35;}}
