@@ -26,6 +26,7 @@ from ui.pipeline import MODES, build_routes, build_science, build_site, make_cfg
 from world.real_dem import default_tile_available
 
 ROOT = Path(__file__).resolve().parent
+REPO_URL = "https://github.com/Rishux98/MARS-09"
 TAB_ONBOARD = ":material/memory: Onboard"
 st.set_page_config(page_title="ODYSSEY · MARS-09", page_icon=":material/satellite_alt:", layout="wide")
 
@@ -59,6 +60,13 @@ st.markdown(f"""
   .block-container {{padding-top: 3.6rem; padding-bottom: 2rem;}}
   .ody-title {{font-size: 2.15rem; font-weight: 700; letter-spacing: .02em; margin: 0 0 .35rem 0;}}
   .ody-title span {{color: #FF6B35;}}
+  .ody-head {{display:flex; justify-content:space-between; align-items:center; gap:.4rem 1rem; flex-wrap:wrap;
+              margin-bottom:.35rem;}}
+  .ody-head .ody-title {{margin:0;}}
+  a.gh-btn, a.gh-btn:visited {{display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:8px;
+          border:1px solid #2E323C; background:#1A1D24; color:#E6E6E6; font-size:.9rem; text-decoration:none;}}
+  a.gh-btn:hover, a.gh-btn:focus-visible {{border-color:#FF6B35; color:#FF6B35;}}
+  a.gh-btn svg {{width:18px; height:18px; fill:currentColor;}}
   .ody-side-title {{font-size: 1.5rem; font-weight: 700; letter-spacing: .02em; margin: 0 0 .6rem 0;}}
   .chip {{display:inline-block; padding:2px 11px; margin:0 6px 6px 0; border-radius:999px; font-size:.78rem;
           border:1px solid #2E323C; background:#1A1D24; color:#E6E6E6;}}
@@ -355,7 +363,15 @@ def show(fig, key: str, window: tuple[int, int, int] | None = None) -> None:
 state = ("Idle" if run is None else "Planned" if run == "plan"
          else ("Arrived" if res is not None and res.reached_goal else "Stopped"))
 state_kind = {"Idle": "", "Planned": "info", "Arrived": "ok", "Stopped": "bad"}[state]
-st.markdown('<div class="ody-title"><span>ODYSSEY</span> · MARS-09 Autonomous Navigation</div>', unsafe_allow_html=True)
+GH_MARK = ('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55'
+           '-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 '
+           '1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15'
+           '-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 '
+           '1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 '
+           '2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>')
+st.markdown('<div class="ody-head"><div class="ody-title"><span>ODYSSEY</span> · MARS-09 Autonomous Navigation</div>'
+            f'<a class="gh-btn" href="{REPO_URL}" target="_blank" rel="noopener">{GH_MARK}GitHub</a></div>',
+            unsafe_allow_html=True)
 st.markdown(chip("world", f"{world.name} · {H}×{W} @ {world.cell_size:.2f} m") + chip("mode", mode)
             + chip("movement", f"{conn}-way")
             + chip("sensor", "trained" if sensor["source"] == "trained" else "fallback",
